@@ -34,7 +34,10 @@ class SaleCampaign {
       '¥$regularPriceYen → ¥$salePriceYen';
 
   /// セール開催中バナーの見出しコピー。
-  static const String activeHeadline = '年末年始セール開催中';
+  static const String activeHeadline = '《年末年始応援！セール実施中》';
+
+  /// セール開催中バナーの期間補足コピー。
+  static const String activePeriodNote = '※12/10〜1/2まで';
 
   /// このセールの対象プラットフォームかどうか (iOSのみ)。
   /// Web / Android では常に false。

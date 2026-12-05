@@ -693,25 +693,40 @@ class _SaleActiveBanner extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Icon(
                 Icons.local_fire_department,
-                size: 16,
+                size: 22,
                 color: ZenColors.wrong,
               ),
-              const SizedBox(width: 6),
-              Text(
-                SaleCampaign.activeHeadline,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: ZenColors.wrong,
-                  letterSpacing: 0.4,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  SaleCampaign.activeHeadline,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: ZenColors.wrong,
+                    letterSpacing: 0.4,
+                    height: 1.3,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
+          Text(
+            SaleCampaign.activePeriodNote,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: ZenColors.wrong,
+              letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
