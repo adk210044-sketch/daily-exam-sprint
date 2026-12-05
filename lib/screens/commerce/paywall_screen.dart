@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/zen_tokens.dart';
 import '../../data/services/purchase_service.dart';
+import '../../models/sale_campaign.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/enso_circle.dart';
 import '../main/legal_text_screen.dart';
@@ -135,6 +136,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
+                    // 年末年始セール: 開催中バナー / 事前告知
+                    if (SaleCampaign.isActive)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+                        child: _SaleActiveBanner(),
+                      )
+                    else if (SaleCampaign.isUpcoming)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+                        child: _SaleUpcomingNotice(),
+                      ),
                     // Hero
                     Padding(
                       padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
@@ -269,6 +281,39 @@ class _PaywallScreenState extends State<PaywallScreen> {
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
               child: Column(
                 children: [
+                  if (SaleCampaign.isActive) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '¥${SaleCampaign.regularPriceYen}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: ZenColors.inkMute,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: ZenColors.inkMute,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.arrow_forward,
+                          size: 13,
+                          color: ZenColors.wrong,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          PurchaseService.instance.product?.price ??
+                              '¥${SaleCampaign.salePriceYen}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: ZenColors.wrong,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                  ],
                   Text(
                     _perDayLabel(PurchaseService.instance.product?.price),
                     style: const TextStyle(
@@ -332,15 +377,49 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 14),
-                                Text(
-                                  PurchaseService.instance.product?.price ??
-                                      '¥780',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
+                                if (SaleCampaign.isActive)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        '¥${SaleCampaign.regularPriceYen}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                          color: ZenColors.accentInk.withValues(
+                                            alpha: 0.6,
+                                          ),
+                                          decoration:
+                                              TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        PurchaseService
+                                                .instance
+                                                .product
+                                                ?.price ??
+                                            '¥${SaleCampaign.salePriceYen}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else
+                                  Text(
+                                    PurchaseService.instance.product?.price ??
+                                        '¥${SaleCampaign.regularPriceYen}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                     ),
@@ -590,6 +669,115 @@ class _CompareTable extends StatelessWidget {
           fontWeight: isPaid ? FontWeight.w600 : FontWeight.w400,
           height: 1.4,
         ),
+      ),
+    );
+  }
+}
+
+/// 年末年始セール開催中バナー。
+/// 「~~¥780~~ → ¥500」の実額訴求 + 開催中である旨を明示する。
+class _SaleActiveBanner extends StatelessWidget {
+  const _SaleActiveBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+      decoration: BoxDecoration(
+        color: ZenColors.wrongSoft,
+        borderRadius: BorderRadius.circular(ZenColors.radiusCard),
+        border: Border.all(color: ZenColors.wrong.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.local_fire_department,
+                size: 16,
+                color: ZenColors.wrong,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                SaleCampaign.activeHeadline,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: ZenColors.wrong,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '¥${SaleCampaign.regularPriceYen}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: ZenColors.inkMute,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward, size: 14, color: ZenColors.wrong),
+              const SizedBox(width: 8),
+              Text(
+                '¥${SaleCampaign.salePriceYen}',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: ZenColors.wrong,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 年末年始セール 事前告知 (開始前の期間に表示)。
+class _SaleUpcomingNotice extends StatelessWidget {
+  const _SaleUpcomingNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      decoration: BoxDecoration(
+        color: ZenColors.accentSoft.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(ZenColors.radiusCard),
+        border: Border.all(color: ZenColors.gold.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            SaleCampaign.upcomingHeadline,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: ZenColors.accentDeep,
+              letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            SaleCampaign.priceComparisonLabel,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: ZenColors.gold,
+            ),
+          ),
+        ],
       ),
     );
   }
